@@ -121,7 +121,7 @@ graph_add_edge(graph(Vs, VC, EC), From, To, Result) :-
     ).
 
 neighbor_exists(graph_node(From, Neighbors, _), From, To) :-
-    member(To, Neighbors).
+    has_neighbor(To, Neighbors).
 neighbor_exists(graph_node(Label, _, Next), From, To) :-
     Label =\= From,
     neighbor_exists(Next, From, To).
@@ -146,7 +146,15 @@ insert_sorted(Value, [Head|Tail], [Head|Tail]) :-
 % graph_has_edge(+Graph, +From, +To)
 graph_has_edge(graph(Vs, _, _), From, To) :-
     find_vertex(Vs, From, graph_node(_, Neighbors, _)),
-    member(To, Neighbors).
+    has_neighbor(To, Neighbors).
+
+% has_neighbor(+Value, +Neighbors)
+% Recorrido manual de la adyacencia: no se delega en member/2.
+has_neighbor(Value, [Head|_]) :-
+    Value =:= Head.
+has_neighbor(Value, [Head|Tail]) :-
+    Value =\= Head,
+    has_neighbor(Value, Tail).
 
 % graph_get_neighbors(+Graph, +Label, -Neighbors)
 graph_get_neighbors(graph(Vs, _, _), Label, Neighbors) :-
